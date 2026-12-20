@@ -226,6 +226,29 @@ Use the actual profile name from `nmcli connection show`. The ARP settings help 
 
 The final system used approximately 319 MiB RAM and had 45.3 GiB of free root filesystem space. The large UGREEN dock still requires the separate experimental Type-C kernel discussed in [typec-kernel.md](typec-kernel.md).
 
+## Fix btop UTF-8 locale over SSH
+
+After reinstalling, `btop` reported `ERROR: No UTF-8 locale detected!`. The `musl-locales` and `musl-locales-lang` packages were already installed and `/etc/locale.conf` contained `LANG=en_US.UTF-8`. However, the interactive SSH login shell had an empty `LANG` and used the POSIX character locale.
+
+Check the system and shell locale:
+
+```bash
+localectl status
+locale
+LANG=en_US.UTF-8 locale charmap
+```
+
+The last command should report `UTF-8`. To provide a fallback for the current user's interactive login shells, append this line once to the user's profile on the phone:
+
+```bash
+printf '%s\n' 'export LANG=${LANG:-en_US.UTF-8}' >> ~/.profile
+. ~/.profile
+locale charmap
+btop
+```
+
+The fallback preserves an explicitly supplied locale. New SSH login shells load it automatically. We verified that the character map was UTF-8 and that btop 1.4.8 rendered normally in an SSH terminal. Existing sessions can reload the profile with `. ~/.profile`.
+
 ## References
 
 - [Docker with nftables](https://docs.docker.com/engine/network/firewall-nftables/)
