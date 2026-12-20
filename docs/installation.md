@@ -86,6 +86,8 @@ Compare the byte counts. You can also save `system` in the same way (approximate
 
 ## Initialize pmbootstrap
 
+The current server uses systemd. For that installation, follow the [systemd migration guide](systemd.md) for service manager and package choices. The original OpenRC configuration is documented below.
+
 Use the stable v26.12 channel and a console interface with OpenRC. This creates a small system suitable for a headless server.
 
 ```bash

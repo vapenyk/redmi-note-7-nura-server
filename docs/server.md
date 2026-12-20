@@ -46,6 +46,8 @@ The phone's initial clock may be incorrect if it has been without a working real
 
 ## Docker and OpenRC
 
+This section records the first installation. The current systemd server uses Docker and Firewalld as described in [systemd.md](systemd.md), including a successful container and published-port test.
+
 If Docker was not included during pmbootstrap initialization, install it after connecting to the network:
 
 ```bash
