@@ -1,0 +1,12 @@
+*.img
+*.dtb
+*.log
+*.tar.gz
+*.tar.xz
+*.key
+*.pem
+*.pub
+build/
+module-stage/
+backup/
+__pycache__/
