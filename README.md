@@ -17,7 +17,7 @@ A reproducible installation and development log for the Xiaomi Redmi Note 7 (`xi
 | Powered USB-C adapter + Transcend flash drive | Detected at 480 Mbit/s while charging |
 | Simple unpowered OTG adapter | No external device detected during initial host test |
 | UGREEN Genesys Logic / ASIX Ethernet docking hub | Charging works; hub and Ethernet did not enumerate on the phone |
-| Experimental PM660 Type-C kernel | Source obtained; build and hardware verification pending |
+| Experimental PM660 Type-C kernel | 7.2.3 test boot: UGREEN hub, flash drive, wired Internet and PD sink + USB host verified; Wi-Fi firmware crashes |
 
 The installed system booted with roughly 226 MiB RAM used before starting Docker, and roughly 274 MiB afterwards. The root filesystem was expanded to about 48.8 GiB (45.5 GiB available shortly after installation). The Docker daemon was verified with OverlayFS and cgroup v2. Media containers and actual streaming performance have not yet been tested.
 
