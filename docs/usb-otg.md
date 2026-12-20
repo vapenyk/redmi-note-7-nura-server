@@ -132,4 +132,4 @@ Alpine/Nura kernel package updates replace package-owned DTB files. Reapply an a
 
 ## Why USB-C docks remain problematic
 
-The successful test was a simple powered USB-C adapter with a USB-A flash drive. A UGREEN USB-C docking hub with Genesys Logic hub chips and an ASIX Ethernet chip still only charged the phone. This likely requires proper PM660 Type-C power/data role negotiation. See [the investigation](typec-kernel.md).
+The successful test was a simple powered USB-C adapter with a USB-A flash drive. A UGREEN USB-C docking hub with Genesys Logic hub chips and an ASIX Ethernet chip still only charged the phone. This likely requires proper PM660 Type-C power/data role negotiation. See [the investigation](typec-kernel.md). For applying this patch to a new packaged kernel or building a modified kernel from source, see [the full custom-kernel guide](custom-kernel.md).

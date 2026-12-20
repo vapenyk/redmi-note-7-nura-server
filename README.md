@@ -27,6 +27,7 @@ The installed system booted with roughly 226 MiB RAM used before starting Docker
 2. [Enable SSH, Wi-Fi, Docker, and check storage](docs/server.md)
 3. [Reproduce the verified USB Host modification](docs/usb-otg.md)
 4. [UGREEN investigation and experimental PM660 USB-C kernel](docs/typec-kernel.md)
+5. [Apply the OTG source patch and build a complete custom kernel](docs/custom-kernel.md)
 
 The guides use generic usernames, serial numbers, and paths. Substitute your own values. The phone used here already had its bootloader unlocked. Installing Nura replaces Android's boot image and userdata filesystem; it can erase personal data. Make backups before proceeding if you need them.
 

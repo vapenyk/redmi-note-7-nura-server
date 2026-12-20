@@ -1,0 +1,12 @@
+--- a/arch/arm64/boot/dts/qcom/sdm660-xiaomi-lavender-common.dtsi
++++ b/arch/arm64/boot/dts/qcom/sdm660-xiaomi-lavender-common.dtsi
+@@ -715,8 +715,7 @@
+ 	phys = <&qusb2phy0>;
+ 	phy-names = "usb2-phy";
+ 
+-	dr_mode = "peripheral";
+-	extcon = <&extcon_usb>;
++	dr_mode = "host";
+ };
+ 
+ &venus {
