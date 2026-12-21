@@ -249,6 +249,115 @@ btop
 
 The fallback preserves an explicitly supplied locale. New SSH login shells load it automatically. We verified that the character map was UTF-8 and that btop 1.4.8 rendered normally in an SSH terminal. Existing sessions can reload the profile with `. ~/.profile`.
 
+## Local hostname and mDNS
+
+Set a short hostname for the server and enable Avahi to advertise it on the local network:
+
+```bash
+sudo hostnamectl set-hostname lavender
+sudo apk update
+sudo apk add avahi
+sudo systemctl enable --now avahi-daemon.service
+sudo firewall-cmd --permanent --zone=public --add-service=mdns
+sudo firewall-cmd --reload
+```
+
+From another computer on the LAN with an mDNS resolver, verify the address and SSH connection:
+
+```bash
+avahi-resolve-host-name -4 lavender.local
+ssh -i ~/.ssh/nura_lavender_ed25519 YOUR_USER@lavender.local
+```
+
+We verified that `lavender.local` resolves to the phone's Ethernet address from the host. If the name stops resolving after network changes, inspect Avahi and the assigned interface addresses:
+
+```bash
+systemctl status avahi-daemon --no-pager
+journalctl -u avahi-daemon -n 20 --no-pager
+ip -4 -br addr
+sudo systemctl restart avahi-daemon
+```
+
+Avahi logged hostname conflicts during interface changes, but resolution worked after restarting the daemon. The public firewall zone on the tested system allows SSH, DHCPv6 client traffic and mDNS. An additional host service port was enabled using Firewalld:
+
+```bash
+# Example for a host service listening on TCP 5252.
+sudo firewall-cmd --permanent --zone=public --add-port=5252/tcp
+sudo firewall-cmd --reload
+```
+
+Open a port only when the corresponding host service should be reachable from the local network.
+
+## Check hardware virtualization support
+
+The stock kernel running on the tested phone did not expose KVM. Check the actual kernel build configuration and device node:
+
+```bash
+grep -E -i 'vmx|svm|hypervisor' /proc/cpuinfo || true
+ls -l /dev/kvm
+zcat /proc/config.gz | grep -E '^CONFIG_(KVM|VIRTUALIZATION)(=|_)|^# CONFIG_(KVM|VIRTUALIZATION) is not set'
+```
+
+On `7.2.15-sdm660`, the result included `# CONFIG_VIRTUALIZATION is not set`, and `/dev/kvm` was absent. This establishes that the installed kernel lacks KVM support. It does not establish whether the phone's firmware permits access to the hardware virtualization extensions.
+
+## Repeated TTY login prompts and screen blanking
+
+After the system update, the phone's console repeatedly printed `lavender login:` and the screen stayed lit. The installed agetty was from util-linux 2.42.4. The getty service had zero restarts, and reading the virtual console buffer showed 146 visible login prompts.
+
+Util-linux 2.42 introduced a change to agetty's handling of network-address events that can trigger excess login prompt redraws. The phone's Nura `/etc/issue` also contains a terminal escape sequence setting the blanking timeout to five minutes. Reprinting the issue can interfere with idle blanking. We disabled issue rendering in agetty for tty1 and set an explicit one-minute screen blanking timeout.
+
+Inspect the symptoms first:
+
+```bash
+agetty --version
+systemctl show getty@tty1 -p MainPID -p NRestarts
+systemctl status getty@tty1 --no-pager
+cat /sys/module/kernel/parameters/consoleblank
+cat /sys/class/graphics/fb0/blank
+cat /sys/class/backlight/backlight/bl_power
+```
+
+Apply this systemd drop-in from a working SSH session. Restarting getty interrupts a local login session on tty1, so finish any work on that console first.
+
+```bash
+sudo mkdir -p /etc/systemd/system/getty@tty1.service.d
+sudo tee /etc/systemd/system/getty@tty1.service.d/console.conf >/dev/null <<'UNIT'
+[Service]
+ExecStartPre=/bin/sh -c 'TERM=linux /usr/sbin/setterm --blank 1 </dev/tty1 >/dev/tty1'
+ExecStart=
+ExecStart=-/usr/bin/agetty --noreset --noissue - ${TERM}
+UNIT
+sudo systemctl daemon-reload
+sudo systemctl restart getty@tty1.service
+systemctl status getty@tty1 --no-pager
+```
+
+The `--noissue` option disables the issue-file processing path, which also avoids its netlink address monitoring in agetty 2.42.4. Omitting `--noclear` clears the old text when agetty starts. The setterm command establishes a one-minute idle timeout each time the getty starts, including after reboot.
+
+After one minute without local console input, verify:
+
+```bash
+cat /sys/class/backlight/backlight/bl_power
+systemctl show getty@tty1 -p NRestarts
+sudo python3 -c 'from pathlib import Path; print(Path("/dev/vcs1").read_bytes().count(b"login:"))'
+```
+
+On our phone, `bl_power` changed from 0 to 4, the console contained one login prompt, and the screen visibly turned off. The getty service remained active with no restarts. The display's reported brightness value remained 2048 even with the backlight powered off, so the power state and visual check were more informative.
+
+To restore the original console behavior, remove only the drop-in created above and reload systemd:
+
+```bash
+sudo rm /etc/systemd/system/getty@tty1.service.d/console.conf
+sudo systemctl daemon-reload
+sudo systemctl restart getty@tty1.service
+```
+
+Related upstream report and implementation:
+
+- [util-linux issue #4306](https://github.com/util-linux/util-linux/issues/4306)
+- [agetty source in util-linux v2.42.4](https://github.com/util-linux/util-linux/blob/v2.42.4/term-utils/agetty.c)
+- [setterm manual](https://man7.org/linux/man-pages/man1/setterm.1.html)
+
 ## References
 
 - [Docker with nftables](https://docs.docker.com/engine/network/firewall-nftables/)
