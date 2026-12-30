@@ -1,8 +1,8 @@
 # Redmi Note 7 as a Nura Linux home server
 
-A reproducible installation and development log for the Xiaomi Redmi Note 7 (`xiaomi-lavender`). The goal is a headless ARM64 Linux server with systemd, Docker, Firewalld, SSH, and external USB storage, eventually suitable for Jellyfin and other home media services.
+A record of Nura installation and USB experiments on the Xiaomi Redmi Note 7 (`xiaomi-lavender`). The current OpenRC deployments, network configuration, and recovery steps for both phones are in [Homelab](https://github.com/vapenyk/homelab).
 
-## Tested configuration
+## Historical test setup
 
 | Component | Result |
 | --- | --- |
@@ -21,7 +21,7 @@ A reproducible installation and development log for the Xiaomi Redmi Note 7 (`xi
 | UGREEN Genesys Logic / ASIX Ethernet docking hub | Charging works; hub and Ethernet did not enumerate on the phone |
 | Experimental PM660 Type-C kernel | 7.2.3 test boot: UGREEN hub, flash drive, wired Internet and PD sink + USB host verified; Wi-Fi firmware crashes |
 
-The current systemd installation used roughly 223 MiB RAM before starting Docker and 319 MiB after reboot with Docker and Firewalld active. The root filesystem expanded to about 48.8 GiB (45.3 GiB available after migration). A disposable HTTP container confirmed that published ports and container DNS work. The initial OpenRC installation used roughly 274 MiB with Docker running. Media containers and actual streaming performance have not yet been tested.
+The systemd test installation used roughly 223 MiB RAM before starting Docker and 319 MiB after reboot with Docker and Firewalld active. The root filesystem expanded to about 48.8 GiB (45.3 GiB available after migration). A disposable HTTP container confirmed that published ports and container DNS work. The initial OpenRC installation used roughly 274 MiB with Docker running.
 
 ## Guides
 
@@ -30,9 +30,11 @@ The current systemd installation used roughly 223 MiB RAM before starting Docker
 3. [Reproduce the verified USB Host modification](docs/usb-otg.md)
 4. [UGREEN investigation and experimental PM660 USB-C kernel](docs/typec-kernel.md)
 5. [Apply the OTG source patch and build a complete custom kernel](docs/custom-kernel.md)
-6. [Reinstall with systemd, Docker and Firewalld, including persistent OTG and wired networking](docs/systemd.md)
+6. [Historical systemd installation and Ethernet test](docs/systemd.md)
    - [Local hostname and mDNS](docs/systemd.md#local-hostname-and-mdns)
    - [Fix repeated TTY login prompts and screen blanking](docs/systemd.md#repeated-tty-login-prompts-and-screen-blanking)
+
+The [original Qui-Gon bootstrap](https://github.com/vapenyk/redmi-note-7-nura-server/tree/archive/qui-gon-bootstrap) is archived.
 
 The guides use generic usernames, serial numbers, and paths. Substitute your own values. The phone used here already had its bootloader unlocked. Installing Nura replaces Android's boot image and userdata filesystem; it can erase personal data. Make backups before proceeding if you need them.
 
