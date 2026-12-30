@@ -33,6 +33,7 @@ The current systemd installation used roughly 223 MiB RAM before starting Docker
 6. [Reinstall with systemd, Docker and Firewalld, including persistent OTG and wired networking](docs/systemd.md)
    - [Local hostname and mDNS](docs/systemd.md#local-hostname-and-mdns)
    - [Fix repeated TTY login prompts and screen blanking](docs/systemd.md#repeated-tty-login-prompts-and-screen-blanking)
+7. [Second phone: Qui-Gon, stock Nura with OpenRC, nftables, Docker and Arcane](devices/qui-gon/README.md)
 
 The guides use generic usernames, serial numbers, and paths. Substitute your own values. The phone used here already had its bootloader unlocked. Installing Nura replaces Android's boot image and userdata filesystem; it can erase personal data. Make backups before proceeding if you need them.
 

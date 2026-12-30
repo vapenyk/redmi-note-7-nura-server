@@ -1,0 +1,21 @@
+services:
+  arcane:
+    image: ghcr.io/getarcaneapp/manager:v3.5.1
+    container_name: arcane
+    ports:
+      - "3552:3552"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - arcane-data:/app/data
+      - "${HOME}/docker:${HOME}/docker"
+    env_file: .env
+    environment:
+      ARCANE_APP_URL: http://qui-gon.local:3552
+      ARCANE_PROJECTS_DIRECTORY: "${HOME}/docker"
+      PUID: "${ARCANE_PUID:?Set ARCANE_PUID to your account UID}"
+      PGID: "${ARCANE_PGID:?Set ARCANE_PGID to your account GID}"
+    cgroup: host
+    restart: unless-stopped
+
+volumes:
+  arcane-data:

@@ -1,0 +1,20 @@
+destroy table inet qui_gon
+
+table inet qui_gon {
+    chain input {
+        type filter hook input priority filter; policy drop;
+
+        iifname "lo" accept
+        ct state established,related accept
+        ct state invalid drop
+        ip protocol icmp accept
+        meta l4proto ipv6-icmp accept
+
+        iifname "wlan0" udp sport 67 udp dport 68 accept
+        iifname "wlan0" udp sport 547 udp dport 546 accept
+        iifname "wlan0" ip daddr 224.0.0.251 udp dport 5353 accept
+        iifname "wlan0" ip6 daddr ff02::fb udp dport 5353 accept
+        iifname { "wlan0", "usb0" } tcp dport 22 accept
+        iifname "wlan0" tcp dport 3552 accept
+    }
+}
